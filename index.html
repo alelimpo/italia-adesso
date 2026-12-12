@@ -122,6 +122,14 @@ async function J(n){const r=await fetch('data/'+n+'.json?'+Date.now());if(!r.ok)
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const meseNome=k=>{const[y,m]=k.split('-');return MESI[+m-1]+' '+y};
 
+const REG={ITC1:'Piemonte',ITC2:"Valle d'Aosta",ITC3:'Liguria',ITC4:'Lombardia',ITH1:'Bolzano',ITH2:'Trento',ITH3:'Veneto',ITH4:'Friuli-Venezia Giulia',ITH5:'Emilia-Romagna',ITI1:'Toscana',ITI2:'Umbria',ITI3:'Marche',ITI4:'Lazio',ITF1:'Abruzzo',ITF2:'Molise',ITF3:'Campania',ITF4:'Puglia',ITF5:'Basilicata',ITF6:'Calabria',ITG1:'Sicilia',ITG2:'Sardegna'};
+function regioni(d){
+  const r=d.regioni;if(!r||!r.dati)return'';
+  const rows=Object.entries(r.dati).filter(([k,v])=>REG[k]&&v.nati!=null).map(([k,v])=>[REG[k],v.nati,v.morti]).sort((a,b)=>b[1]-a[1]);
+  if(!rows.length)return'';
+  return `<h3 style="margin:30px 0 4px">Nati e morti per regione a ${esc(meseNome(r.mese))}</h3><div class="small">Regioni in ordine di nascite. Il numero accanto alla barra rossa indica i decessi.</div>
+  <div class="bars">${rows.map(([n,b,m])=>{const mx=Math.max(...rows.map(x=>Math.max(x[1],x[2]||0)));return`<div class="bar" style="grid-template-columns:9.5em minmax(0,1fr)"><span>${esc(n)}</span><div class="tr"><span style="display:flex;align-items:center;gap:8px"><i class="b" style="width:${(b/mx*90).toFixed(1)}%"></i>${fmt.format(b)}</span><span style="display:flex;align-items:center;gap:8px"><i class="d" style="width:${((m||0)/mx*90).toFixed(1)}%"></i>${m!=null?fmt.format(m):''}</span></div></div>`}).join('')}</div>`;
+}
 function istat(d){
   const ms=(d.mesi||[]).filter(m=>m.nati!=null);
   if(!ms.length){$('istat').innerHTML='<p class="note">Dati ISTAT non ancora disponibili.</p>';return}
@@ -137,6 +145,7 @@ function istat(d){
   const others=[['Arrivi dall\'estero','immigrati'],['Partenze per l\'estero','emigrati'],['Popolazione a fine mese','popolazione']].filter(([,k])=>L[k]!=null);
   $('istat').innerHTML=`<div class="big"><div class="b"><div class="lab">Nati a ${esc(meseNome(L.mese))}</div><div class="n">${fmt.format(L.nati)}</div><div class="sub">${esc(sg(cN))}</div></div><div class="d"><div class="lab">Morti a ${esc(meseNome(L.mese))}</div><div class="n">${fmt.format(L.morti)}</div><div class="sub">${esc(sg(cD))}</div></div></div>
   ${others.length?`<div class="grid">${others.map(([t,k])=>`<div class="c"><div class="t">${t}</div><div class="n">${fmt.format(L[k])}</div><div class="small">${esc(meseNome(L.mese))}</div></div>`).join('')}</div>`:''}
+  ${regioni(d)}
   <h3 style="margin:30px 0 4px">Mese per mese</h3><div class="small"><span class="ok">■</span> nati &nbsp; <span class="ko">■</span> morti</div>
   <div class="bars">${ms.slice(-14).map(m=>`<div class="bar"><span>${esc(m.mese.slice(5)+'/'+m.mese.slice(2,4))}</span><div class="tr"><i class="b" style="width:${(m.nati/max*100).toFixed(1)}%" title="${fmt.format(m.nati)} nati"></i><i class="d" style="width:${(m.morti/max*100).toFixed(1)}%" title="${fmt.format(m.morti)} morti"></i></div></div>`).join('')}</div>`;
 }
@@ -207,14 +216,17 @@ function allerte(d){
   const z=d.zone||[];
   if(!z.length){$('al').innerHTML='<p class="note">Bollettino non disponibile.</p>';return}
   // trova il campo di livello massimo in ogni zona, qualunque sia il nome usato dal file
-  const lev=p=>{let best=0;for(const v of Object.values(p)){const s=String(v).toLowerCase();if(s.includes('ross'))best=Math.max(best,3);else if(s.includes('arancion'))best=Math.max(best,2);else if(s.includes('giall'))best=Math.max(best,1)}return best};
-  const nm=p=>p.Nome_zona||p.nome_zona||p.NOME_ZONA||p.zona||p.Zona||p.name||p.COD_ZONA||'';
-  const reg=p=>p.Regione||p.regione||p.REGIONE||'';
+  const F=['Rappresentata nella mappa','Per rischio idraulico','Per rischio temporali','Per rischio idrogeologico'];
+  const lv=v=>{const t=String(v||'').toUpperCase();return t.includes('ROSSA')?3:t.includes('ARANCIONE')?2:t.includes('GIALLA')?1:0};
+  const lev=p=>Math.max(...F.map(k=>lv(p[k])));
+  const why=p=>F.slice(1).filter(k=>lv(p[k])>0).map(k=>k.replace('Per rischio ','')).join(', ');
+  const nm=p=>p['Nome zona']||'';
+  const reg=p=>(p.comuni||[]).slice(0,3).join(', ')+(p.n_comuni>3?` e altri ${p.n_comuni-3}`:'');
   const L=['verde','gialla','arancione','rossa'];
   const cnt=[0,0,0,0];z.forEach(p=>cnt[lev(p)]++);
   const act=z.filter(p=>lev(p)>0).sort((a,b)=>lev(b)-lev(a));
   $('al').innerHTML=`<div class="grid">${[3,2,1,0].map(i=>`<div class="c"><div class="t">${LIV[L[i]][0]}</div><div class="n" style="color:${LIV[L[i]][1]}">${cnt[i]}</div><div class="small">zone su ${z.length}</div></div>`).join('')}</div>
-  ${act.length?`<table class="stack"><thead><tr><th>Livello</th><th>Zona</th><th>Regione</th></tr></thead><tbody>${act.slice(0,40).map(p=>{const l=LIV[L[lev(p)]];return`<tr><td><span class="pill" style="background:${l[1]}">${l[0]}</span></td><td>${esc(nm(p))}</td><td>${esc(reg(p))}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">Nessuna allerta in corso oggi.</p>'}
+  ${act.length?`<table class="stack"><thead><tr><th>Livello</th><th>Zona</th><th>Rischio</th><th>Comuni</th></tr></thead><tbody>${act.slice(0,40).map(p=>{const l=LIV[L[lev(p)]];return`<tr><td><span class="pill" style="background:${l[1]}">${l[0]}</span></td><td>${esc(nm(p))}</td><td>${esc(why(p))}</td><td>${esc(reg(p))}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">Nessuna allerta in corso oggi.</p>'}
   <p class="small">Bollettino: ${esc(d.file||'')}. Dettagli su <a href="https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/">mappe.protezionecivile.gov.it</a>.</p>`;
 }
 

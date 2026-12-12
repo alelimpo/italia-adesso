@@ -150,7 +150,13 @@ def allerte():
     status, body = get("https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/master/" + urllib.parse.quote(f))
     gj = json.loads(body)
     feats = gj.get("features", []) if isinstance(gj, dict) else []
-    zone = [ft.get("properties", {}) for ft in feats]
+    zone = []
+    for ft in feats:
+        pr = dict(ft.get("properties", {}))
+        com = pr.pop("Comuni", []) or []
+        pr["n_comuni"] = len(com)
+        pr["comuni"] = com[:4]
+        zone.append(pr)
     print("allerte: file", f, "zone", len(zone), "chiavi top", list(gj)[:10] if isinstance(gj, dict) else type(gj))
     print("allerte: esempio", json.dumps(zone[0], ensure_ascii=False)[:800] if zone else str(gj)[:800])
     save("allerte", {"fonte": "Dipartimento della Protezione Civile", "file": f, "zone": zone})
@@ -182,22 +188,33 @@ def istat():
             if any(w in nm.lower() for w in ("mensil", "bilancio", "nati", "morti", "decess", "nascit")):
                 print("ISTAT FLOW", fl.get("id"), "|", nm, "|", (names.get("en") or ""))
         raise RuntimeError("ISTAT_FLOW non impostato: vedi elenco sopra")
-    key = os.environ.get("ISTAT_KEY", "")
-    url = f"{ISTAT}/data/{flow}/{key}?startPeriod={NOW.year - 1}-01&format=csv"
+    key = os.environ.get("ISTAT_KEY") or "M..LBIRTH+DEATH+REGOTHC+DEREGOTHC+POPEND.9"
+    url = f"{ISTAT}/data/{flow}/{key}?startPeriod={NOW.year - 2}-01&format=csv"
     print("istat:", url)
     status, body = get(url, timeout=180)
     rows = list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
-    print("istat: righe", len(rows), "colonne", list(rows[0].keys()) if rows else None)
-    for col in rows[0].keys() if rows else []:
-        vals = sorted({r[col] for r in rows})
-        if len(vals) < 60:
-            print("  colonna", col, "=", vals)
-        else:
-            print("  colonna", col, ":", len(vals), "valori, es.", vals[:8])
-    it = [r for r in rows if r.get("REF_AREA") in ("IT", "IT0", "ITALIA")]
-    for r in it[:10]:
-        print("  IT", r)
-    save("istat_raw", {"flow": flow, "key": key, "righe": it[:5000]})
+    print("istat: righe", len(rows))
+    nomi = {"LBIRTH": "nati", "DEATH": "morti", "REGOTHC": "immigrati", "DEREGOTHC": "emigrati", "POPEND": "popolazione"}
+    naz, reg = {}, {}
+    for r in rows:
+        k = nomi.get(r["DATA_TYPE"])
+        if not k or r.get("SEX") != "9" or r["OBS_VALUE"] == "":
+            continue
+        v = int(float(r["OBS_VALUE"]))
+        area, mese = r["REF_AREA"], r["TIME_PERIOD"]
+        if area == "IT":
+            naz.setdefault(mese, {"mese": mese})[k] = v
+            if r.get("OBS_STATUS") == "p":
+                naz[mese]["provvisorio"] = True
+        elif len(area) == 4 and area[:3] in ("ITC", "ITH", "ITI", "ITF", "ITG") and k in ("nati", "morti"):
+            reg.setdefault(mese, {}).setdefault(area, {})[k] = v
+    mesi = [naz[m] for m in sorted(naz) if "nati" in naz[m]]
+    if not mesi:
+        raise RuntimeError("nessun dato nazionale")
+    ultimo = mesi[-1]["mese"]
+    print("istat: mesi", len(mesi), "ultimo", mesi[-1], "regioni", len(reg.get(ultimo, {})))
+    save("istat", {"fonte": "ISTAT, bilancio demografico mensile (" + flow + ")", "mesi": mesi,
+                   "regioni": {"mese": ultimo, "dati": reg.get(ultimo, {})}})
 
 
 def main():
