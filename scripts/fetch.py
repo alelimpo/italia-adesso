@@ -135,37 +135,25 @@ def meteo():
 
 # ---------------------------------------------------------------- Protezione civile
 def allerte():
-    api = "https://api.github.com/repos/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/contents/"
-    hdr = "application/vnd.github+json"
-    root = get_json(api, accept=hdr)
-    print("allerte: cartelle", [x["name"] for x in root])
-    # Cerca ricorsivamente (max 3 livelli) il file json/geojson più recente
-    def latest(path, depth=0):
-        items = get_json(api + path, accept=hdr)
-        files = sorted([x for x in items if x["type"] == "file" and x["name"].endswith((".json", ".geojson"))], key=lambda x: x["name"])
-        dirs = sorted([x for x in items if x["type"] == "dir"], key=lambda x: x["name"])
-        if files:
-            return files[-6:]
-        if dirs and depth < 3:
-            return latest(dirs[-1]["path"], depth + 1)
-        return []
-    dirs = [x for x in root if x["type"] == "dir"]
-    pick = next((d for d in dirs if "json" in d["name"].lower()), dirs[0] if dirs else None)
-    files = latest(pick["path"]) if pick else []
-    print("allerte: ultimi file", [f["path"] for f in files])
-    if not files:
-        raise RuntimeError("nessun file trovato")
-    today = [f for f in files if "today" in f["name"].lower()] or files
-    f = today[-1]
-    status, body = get(f["download_url"])
+    repo = "https://api.github.com/repos/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica"
+    tree = get_json(repo + "/git/trees/master?recursive=1", accept="application/vnd.github+json")
+    paths = [t["path"] for t in tree["tree"] if t["type"] == "blob" and t["path"].endswith((".json", ".geojson"))]
+    import re as _re
+    def key(p):
+        m = _re.findall(r"(20\d{6})[_-]?(\d{4})?", p)
+        return (m[-1][0], m[-1][1] or "0000", p) if m else ("", "", p)
+    paths.sort(key=key)
+    print("allerte: file totali", len(paths), "ultimi", paths[-8:])
+    today = NOW.astimezone().strftime("%Y%m%d")
+    cand = [p for p in paths if "today" in p.lower()] or paths
+    f = cand[-1]
+    status, body = get("https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/master/" + urllib.parse.quote(f))
     gj = json.loads(body)
-    zone = []
-    for ft in gj.get("features", []):
-        p = ft.get("properties", {})
-        zone.append(p)
-    # riassunto per livello
-    print("allerte: proprietà esempio", zone[0] if zone else None)
-    save("allerte", {"fonte": "Dipartimento della Protezione Civile", "file": f["name"], "zone": zone})
+    feats = gj.get("features", []) if isinstance(gj, dict) else []
+    zone = [ft.get("properties", {}) for ft in feats]
+    print("allerte: file", f, "zone", len(zone), "chiavi top", list(gj)[:10] if isinstance(gj, dict) else type(gj))
+    print("allerte: esempio", json.dumps(zone[0], ensure_ascii=False)[:800] if zone else str(gj)[:800])
+    save("allerte", {"fonte": "Dipartimento della Protezione Civile", "file": f, "zone": zone})
 
 
 # ---------------------------------------------------------------- ISTAT
@@ -187,6 +175,7 @@ def istat():
         status, body = get(ISTAT + "/dataflow/IT1", accept="application/vnd.sdmx.structure+json;version=1.0")
         j = json.loads(body)
         flows = j.get("data", {}).get("dataflows", [])
+        save("istat_flows", {"flows": [{"id": fl.get("id"), "it": (fl.get("names") or {}).get("it"), "en": (fl.get("names") or {}).get("en") or fl.get("name")} for fl in flows]})
         for fl in flows:
             names = fl.get("names") or {}
             nm = names.get("it") or fl.get("name") or ""
