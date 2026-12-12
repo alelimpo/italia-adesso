@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Italia, adesso</title>
+<meta name="description" content="Dati reali sull'Italia che si aggiornano da soli: nascite e decessi ISTAT, terremoti INGV, produzione elettrica, meteo e qualità dell'aria, allerte della Protezione Civile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1110);--ink:light-dark(#121212,#f2f2ef);--mute:light-dark(#5d5d5a,#a3a39e);--line:light-dark(#e4e4e0,#272a28);--card:light-dark(#f5f5f2,#181b19);--g:light-dark(#008c44,#2fc97a);--r:light-dark(#d1202f,#ff5a66);--acc:#ff4a1c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,52px);max-width:18em}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+.flag{display:flex;height:8px}.flag i{flex:1}.flag i:nth-child(1){background:#009246}.flag i:nth-child(2){background:#f1f1ee}.flag i:nth-child(3){background:#ce2b37}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px;flex-wrap:wrap}
+.brand{font:800 22px "Sofia Sans Condensed",sans-serif}
+.live{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+.live::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--r);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+nav{display:flex;gap:16px;overflow-x:auto;padding-bottom:14px;font-weight:600}
+nav a{flex:none}
+.hero{padding:20px 0 40px}
+.lead{color:var(--mute);max-width:66ch;margin:12px 0 26px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.small{font-size:14px;color:var(--mute)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px;overflow:hidden}
+.big>div{padding:22px;color:#fff}
+.big .b{background:#008c44}.big .d{background:#c81d2c}
+.big .n{font-size:clamp(56px,10vw,120px);font-variant-numeric:tabular-nums}
+.big .lab{font-weight:600;font-size:18px}
+.big .sub{opacity:.9;font-size:14px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:20px}
+.c{background:var(--card);border-radius:12px;padding:16px 18px}
+.c .t{font-weight:600}
+.c .n{font-size:40px;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.bars{margin-top:22px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.bar .tr{display:grid;gap:2px}
+.bar i{display:block;height:11px;border-radius:3px}
+.bar i.b{background:var(--g)}.bar i.d{background:var(--r)}
+.mix{display:flex;height:44px;border-radius:10px;overflow:hidden;margin:18px 0 10px}
+.mix i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.leg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+svg{display:block;width:100%}
+table{width:100%;border-collapse:collapse;margin-top:18px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+.mag{font:800 20px "Sofia Sans Condensed",sans-serif;display:inline-block;min-width:3.2ch;padding:2px 8px;border-radius:6px;color:#fff;text-align:center}
+.note{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:16px}
+.cities{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:20px}
+.city{background:var(--card);border-radius:12px;padding:12px 14px}
+.city .n{font-size:34px}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:13px;font-weight:600;color:#fff}
+.src li{margin-bottom:8px}
+.ok{color:var(--g)}.ko{color:var(--r)}
+a{color:inherit;text-underline-offset:3px}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:480px){.big{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+<div class="flag"><i></i><i></i><i></i></div>
+<header><div class="w"><span class="brand">Italia, adesso</span><span class="live" id="upd">Caricamento dati…</span></div>
+<div class="w"><nav><a href="#nascite">Nascite e decessi</a><a href="#energia">Elettricità</a><a href="#terremoti">Terremoti</a><a href="#meteo">Meteo e aria</a><a href="#allerte">Allerte</a><a href="#fonti">Fonti</a></nav></div></header>
+
+<div class="hero" id="nascite"><div class="w">
+  <h1 id="h1">I numeri veri dell'Italia, aggiornati da soli</h1>
+  <p class="lead" id="lead">Nascite e decessi sono i dati ufficiali ISTAT del bilancio demografico mensile, l'ultimo mese pubblicato. Tutto il resto della pagina arriva dalle fonti ogni 30 minuti.</p>
+  <div id="istat"><p class="note">Dati ISTAT in arrivo…</p></div>
+</div></div>
+
+<section id="energia"><div class="w">
+  <h2>Elettricità prodotta adesso</h2>
+  <div class="small">Produzione elettrica nazionale per fonte, a intervalli di 15 minuti. Fonte: Energy-Charts (Fraunhofer ISE) su dati ENTSO-E.</div>
+  <div id="en"><p class="note">Caricamento…</p></div>
+</div></section>
+
+<section id="terremoti"><div class="w">
+  <h2>Terremoti</h2>
+  <div class="small">Eventi registrati dall'INGV negli ultimi 7 giorni in Italia e nei mari vicini, magnitudo 1,5 o superiore.</div>
+  <div id="eq"><p class="note">Caricamento…</p></div>
+</div></section>
+
+<section id="meteo"><div class="w">
+  <h2>Meteo e qualità dell'aria nei capoluoghi</h2>
+  <div class="small">Condizioni attuali nei 20 capoluoghi di regione. Fonte: Open-Meteo.</div>
+  <div id="mt"><p class="note">Caricamento…</p></div>
+</div></section>
+
+<section id="allerte"><div class="w">
+  <h2>Allerte meteo della Protezione Civile</h2>
+  <div class="small">Bollettino nazionale di criticità idrogeologica e idraulica, pubblicato ogni giorno entro le 16.</div>
+  <div id="al"><p class="note">Caricamento…</p></div>
+</div></section>
+
+<section id="fonti"><div class="w">
+  <h2>Cosa è davvero in tempo reale</h2>
+  <p style="max-width:70ch">Nessuna fonte pubblica, gratuita o a pagamento, comunica le singole nascite o i singoli decessi nel momento in cui avvengono: i comuni li trasmettono all'ISTAT, che pubblica il bilancio mensile con circa tre o quattro mesi di ritardo. Questa pagina mostra quindi l'ultimo mese ufficiale. Terremoti, elettricità, meteo e aria sono invece aggiornati con pochi minuti di ritardo.</p>
+  <table class="stack"><thead><tr><th>Fonte</th><th>Dato</th><th>Ritardo tipico</th><th>Ultimo aggiornamento riuscito</th></tr></thead><tbody id="st"></tbody></table>
+</div></section>
+
+<footer><div class="w">Dati scaricati automaticamente da GitHub Actions ogni 30 minuti. La pagina si ricarica da sola ogni 5 minuti.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('it-IT');
+const f1=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1,minimumFractionDigits:1});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tz='Europe/Rome';
+const dt=(d,o)=>new Intl.DateTimeFormat('it-IT',{timeZone:tz,...o}).format(new Date(d));
+const ago=d=>{const m=Math.round((Date.now()-new Date(d))/60000);return m<1?'adesso':m<60?m+' min fa':m<1440?Math.round(m/60)+' ore fa':Math.round(m/1440)+' giorni fa'};
+async function J(n){const r=await fetch('data/'+n+'.json?'+Date.now());if(!r.ok)throw new Error(r.status);return r.json()}
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const meseNome=k=>{const[y,m]=k.split('-');return MESI[+m-1]+' '+y};
+
+function istat(d){
+  const ms=(d.mesi||[]).filter(m=>m.nati!=null);
+  if(!ms.length){$('istat').innerHTML='<p class="note">Dati ISTAT non ancora disponibili.</p>';return}
+  const L=ms[ms.length-1],days=new Date(+L.mese.slice(0,4),+L.mese.slice(5),0).getDate();
+  const ratio=L.morti/L.nati;
+  $('h1').textContent=`A ${meseNome(L.mese)} in Italia sono nati ${fmt.format(L.nati)} bambini e sono morte ${fmt.format(L.morti)} persone`;
+  $('lead').textContent=`Dato ufficiale ISTAT, ultimo mese pubblicato: in media ${fmt.format(Math.round(L.nati/days))} nascite e ${fmt.format(Math.round(L.morti/days))} decessi al giorno, ${f1.format(ratio)} morti per ogni nato. ISTAT pubblica il bilancio con alcuni mesi di ritardo, quindi i mesi più recenti arriveranno da soli quando escono.`;
+  const prevY=ms.find(m=>m.mese===(+L.mese.slice(0,4)-1)+L.mese.slice(4));
+  const ch=(a,b)=>b?((a-b)/b*100):null;
+  const cN=prevY&&ch(L.nati,prevY.nati),cD=prevY&&ch(L.morti,prevY.morti);
+  const sg=v=>v==null?'':(v>0?'+':'')+f1.format(v)+'% rispetto a un anno prima';
+  const max=Math.max(...ms.map(m=>Math.max(m.nati,m.morti)));
+  const others=[['Arrivi dall\'estero','immigrati'],['Partenze per l\'estero','emigrati'],['Popolazione a fine mese','popolazione']].filter(([,k])=>L[k]!=null);
+  $('istat').innerHTML=`<div class="big"><div class="b"><div class="lab">Nati a ${esc(meseNome(L.mese))}</div><div class="n">${fmt.format(L.nati)}</div><div class="sub">${esc(sg(cN))}</div></div><div class="d"><div class="lab">Morti a ${esc(meseNome(L.mese))}</div><div class="n">${fmt.format(L.morti)}</div><div class="sub">${esc(sg(cD))}</div></div></div>
+  ${others.length?`<div class="grid">${others.map(([t,k])=>`<div class="c"><div class="t">${t}</div><div class="n">${fmt.format(L[k])}</div><div class="small">${esc(meseNome(L.mese))}</div></div>`).join('')}</div>`:''}
+  <h3 style="margin:30px 0 4px">Mese per mese</h3><div class="small"><span class="ok">■</span> nati &nbsp; <span class="ko">■</span> morti</div>
+  <div class="bars">${ms.slice(-14).map(m=>`<div class="bar"><span>${esc(m.mese.slice(5)+'/'+m.mese.slice(2,4))}</span><div class="tr"><i class="b" style="width:${(m.nati/max*100).toFixed(1)}%" title="${fmt.format(m.nati)} nati"></i><i class="d" style="width:${(m.morti/max*100).toFixed(1)}%" title="${fmt.format(m.morti)} morti"></i></div></div>`).join('')}</div>`;
+}
+
+const EN_COL={'Solar':'#f2b705','Wind onshore':'#4fc1c6','Wind offshore':'#2a9fa4','Hydro Run-of-River':'#2f6fe0','Hydro water reservoir':'#1d4fb0','Hydro pumped storage':'#6a8fe8','Fossil gas':'#ff4a1c','Fossil hard coal':'#333','Fossil brown coal / lignite':'#5a3b2a','Fossil oil':'#7a1a20','Geothermal':'#c2410c','Biomass':'#6b8f71','Waste':'#8a8a85','Others':'#b5b5ae','Other':'#b5b5ae','Cross border electricity trading':'#8a5cd6'};
+const EN_IT={'Solar':'Solare','Wind onshore':'Eolico','Wind offshore':'Eolico in mare','Hydro Run-of-River':'Idroelettrico ad acqua fluente','Hydro water reservoir':'Idroelettrico a bacino','Hydro pumped storage':'Pompaggio','Fossil gas':'Gas','Fossil hard coal':'Carbone','Fossil brown coal / lignite':'Lignite','Fossil oil':'Petrolio','Geothermal':'Geotermico','Biomass':'Biomasse','Waste':'Rifiuti','Others':'Altro','Other':'Altro','Load':'Consumo','Residual load':'Carico residuo','Renewable share of generation':'Quota rinnovabile','Renewable share of load':'Quota rinnovabile sul consumo','Cross border electricity trading':'Import netto'};
+const REN=['Solar','Wind onshore','Wind offshore','Hydro Run-of-River','Hydro water reservoir','Geothermal','Biomass'];
+function energia(d){
+  const S=d.serie||{},T=d.t||[];
+  let i=T.length-1;
+  const val=k=>S[k]?.[i];
+  while(i>0&&Object.keys(EN_COL).every(k=>val(k)==null||k.startsWith('Cross')))i--;
+  const prod=Object.keys(EN_COL).filter(k=>!k.startsWith('Cross')&&val(k)>0).map(k=>[k,val(k)]).sort((a,b)=>b[1]-a[1]);
+  if(!prod.length){$('en').innerHTML='<p class="note">Dati non disponibili.</p>';return}
+  const tot=prod.reduce((a,b)=>a+b[1],0),ren=prod.filter(([k])=>REN.includes(k)).reduce((a,b)=>a+b[1],0);
+  const ts=T[i]>1e11?T[i]:T[i]*1000;
+  const imp=val('Cross border electricity trading'),load=val('Load');
+  let price='';
+  if(d.prezzo&&d.prezzo.v){let j=d.prezzo.v.length-1;const pt=d.prezzo.t.map(t=>t>1e11?t:t*1000);while(j>0&&(d.prezzo.v[j]==null||pt[j]>Date.now()))j--;if(d.prezzo.v[j]!=null)price=`<div class="c"><div class="t">Prezzo all'ingrosso (zona Nord)</div><div class="n">${fmt.format(Math.round(d.prezzo.v[j]))}</div><div class="small">€/MWh, ${esc(dt(pt[j],{hour:'2-digit',minute:'2-digit'}))}</div></div>`}
+  $('en').innerHTML=`<div class="grid"><div class="c"><div class="t">Produzione totale</div><div class="n">${f1.format(tot/1000)}</div><div class="small">GW alle ${esc(dt(ts,{hour:'2-digit',minute:'2-digit'}))} del ${esc(dt(ts,{day:'numeric',month:'long'}))}</div></div>
+  <div class="c"><div class="t">Da fonti rinnovabili</div><div class="n" style="color:var(--g)">${Math.round(ren/tot*100)}%</div><div class="small">${f1.format(ren/1000)} GW</div></div>
+  ${load!=null?`<div class="c"><div class="t">Consumo</div><div class="n">${f1.format(load/1000)}</div><div class="small">GW</div></div>`:''}
+  ${imp!=null?`<div class="c"><div class="t">${imp>=0?'Importata dall\'estero':'Esportata all\'estero'}</div><div class="n">${f1.format(Math.abs(imp)/1000)}</div><div class="small">GW</div></div>`:''}${price}</div>
+  <div class="mix">${prod.map(([k,v])=>`<i style="width:${(v/tot*100).toFixed(2)}%;background:${EN_COL[k]}" title="${esc(EN_IT[k]||k)}: ${fmt.format(Math.round(v))} MW"></i>`).join('')}</div>
+  <div class="leg">${prod.map(([k,v])=>`<span style="--c:${EN_COL[k]}">${esc(EN_IT[k]||k)} ${Math.round(v/tot*100)}%</span>`).join('')}</div>
+  <h3 style="margin:28px 0 0">Ultime 36 ore</h3><svg id="ench" height="220" role="img" aria-label="Produzione elettrica totale e rinnovabile nelle ultime 36 ore"></svg><div class="small"><span style="color:#ff4a1c">■</span> totale &nbsp; <span class="ok">■</span> rinnovabili</div>`;
+  const pts=T.map((t,j)=>{let a=0,r=0;for(const k of Object.keys(EN_COL)){if(k.startsWith('Cross'))continue;const v=S[k]?.[j];if(v>0){a+=v;if(REN.includes(k))r+=v}}return[t>1e11?t:t*1000,a,r]}).filter(p=>p[1]>0);
+  const svg=$('ench');
+  const draw=()=>{const W=svg.clientWidth,H=220,P=28;if(!W||pts.length<2)return;const x0=pts[0][0],x1=pts[pts.length-1][0],ym=Math.max(...pts.map(p=>p[1]))*1.1;
+    const X=t=>P+(t-x0)/(x1-x0)*(W-P-6),Y=v=>H-22-(v/ym)*(H-30);
+    const line=k=>pts.map((p,j)=>(j?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[k]).toFixed(1)).join('');
+    let g='';for(let v=0;v<ym;v+=10000)g+=`<line x1="${P}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)+4}" font-size="12" fill="var(--mute)">${v/1000}</text>`;
+    let lab='';for(let t=Math.ceil(x0/216e5)*216e5;t<x1;t+=216e5)lab+=`<text x="${X(t)}" y="${H-4}" font-size="12" fill="var(--mute)" text-anchor="middle">${dt(t,{hour:'2-digit',minute:'2-digit'})}</text>`;
+    svg.innerHTML=g+lab+`<text x="0" y="10" font-size="12" fill="var(--mute)">GW</text><path d="${line(2)} L${X(x1)},${Y(0)} L${X(x0)},${Y(0)}Z" fill="var(--g)" opacity=".25"/><path d="${line(2)}" stroke="var(--g)" stroke-width="2" fill="none"/><path d="${line(1)}" stroke="#ff4a1c" stroke-width="2.5" fill="none"/>`};
+  draw();window._enro?.disconnect();window._enro=new ResizeObserver(draw);window._enro.observe(svg);
+}
+
+const magCol=m=>m>=4?'#c81d2c':m>=3?'#ff4a1c':m>=2.5?'#e0a400':'#6b8f71';
+function terremoti(d){
+  const ev=d.eventi||[];
+  if(!ev.length){$('eq').innerHTML='<p class="note">Nessun evento negli ultimi 7 giorni.</p>';return}
+  const h24=ev.filter(e=>Date.now()-new Date(e.t)<864e5);
+  const max=ev.reduce((a,b)=>b.m>a.m?b:a);
+  $('eq').innerHTML=`<div class="grid"><div class="c"><div class="t">Ultime 24 ore</div><div class="n">${fmt.format(h24.length)}</div><div class="small">scosse</div></div><div class="c"><div class="t">Ultimi 7 giorni</div><div class="n">${fmt.format(ev.length)}</div><div class="small">scosse</div></div><div class="c"><div class="t">La più forte della settimana</div><div class="n" style="color:${magCol(max.m)}">${f1.format(max.m)}</div><div class="small">${esc(max.luogo)}, ${esc(dt(max.t,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></div><div class="c"><div class="t">L'ultima</div><div class="n">${f1.format(ev[0].m)}</div><div class="small">${esc(ev[0].luogo)}, ${esc(ago(ev[0].t))}</div></div></div>
+  <table class="stack"><thead><tr><th>Ora</th><th>Magnitudo</th><th>Zona</th><th>Profondità</th></tr></thead><tbody>${ev.slice(0,30).map(e=>`<tr><td>${esc(dt(e.t,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</td><td><span class="mag" style="background:${magCol(e.m)}">${esc(f1.format(e.m))}</span></td><td>${e.id?`<a href="https://terremoti.ingv.it/event/${encodeURIComponent(e.id)}">${esc(e.luogo)}</a>`:esc(e.luogo)}</td><td>${esc(Math.round(e.km))} km</td></tr>`).join('')}</tbody></table>`;
+}
+// Tenta anche la lettura diretta da INGV dal browser, più fresca del file
+async function ingvLive(){
+  try{const st=new Date(Date.now()-7*864e5).toISOString().slice(0,19);
+    const r=await fetch(`https://webservices.ingv.it/fdsnws/event/1/query?starttime=${st}&minmag=1.5&minlat=35&maxlat=48&minlon=6&maxlon=19.5&orderby=time&format=geojson&limit=1000`);
+    if(!r.ok)return null;const j=await r.json();
+    return{eventi:j.features.map(f=>({t:f.properties.time,m:f.properties.mag,luogo:f.properties.place,km:f.geometry.coordinates[2],id:f.properties.eventId}))};
+  }catch(e){return null}
+}
+
+const WMO={0:'Sereno',1:'Poco nuvoloso',2:'Parz. nuvoloso',3:'Coperto',45:'Nebbia',48:'Nebbia',51:'Pioviggine',53:'Pioviggine',55:'Pioviggine',56:'Pioviggine gelata',57:'Pioviggine gelata',61:'Pioggia debole',63:'Pioggia',65:'Pioggia forte',66:'Pioggia gelata',67:'Pioggia gelata',71:'Neve debole',73:'Neve',75:'Neve forte',77:'Nevischio',80:'Rovesci',81:'Rovesci',82:'Rovesci forti',85:'Rovesci di neve',86:'Rovesci di neve',95:'Temporale',96:'Temporale con grandine',99:'Temporale con grandine'};
+const tCol=t=>t<0?'#3b4fd8':t<8?'#4f8fd8':t<15?'#4fc1c6':t<22?'#e0a400':t<28?'#ff8a3d':'#e8452c';
+const aqi=a=>a==null?null:a<=20?['Buona','#2a9d55']:a<=40?['Discreta','#6b8f71']:a<=60?['Moderata','#e0a400']:a<=80?['Scadente','#ff8a3d']:a<=100?['Pessima','#d1202f']:['Molto pessima','#7a1a20'];
+function meteo(d){
+  const c=d.citta||[];if(!c.length)return;
+  const hot=c.reduce((a,b)=>b.temp>a.temp?b:a),cold=c.reduce((a,b)=>b.temp<a.temp?b:a);
+  $('mt').innerHTML=`<p class="note">Ora la città più calda è <b>${esc(hot.nome)}</b> con ${f1.format(hot.temp)} °C, la più fredda <b>${esc(cold.nome)}</b> con ${f1.format(cold.temp)} °C. Rilevazione delle ${esc(c[0].ora.slice(11,16))}.</p>
+  <div class="cities">${c.map(x=>{const q=aqi(x.aqi);return`<div class="city"><div class="t" style="font-weight:600">${esc(x.nome)}</div><div class="n" style="color:${tCol(x.temp)}">${esc(Math.round(x.temp))}°</div><div class="small">${esc(WMO[x.codice]||'')} · vento ${esc(Math.round(x.vento))} km/h</div>${q?`<div style="margin-top:6px"><span class="pill" style="background:${q[1]}">Aria ${q[0]}</span> <span class="small">PM2,5 ${esc(Math.round(x.pm25))}</span></div>`:''}</div>`}).join('')}</div>`;
+}
+
+const LIV={verde:['Nessuna allerta','#2a9d55'],gialla:['Gialla','#e0a400'],arancione:['Arancione','#ff8a3d'],rossa:['Rossa','#d1202f']};
+function allerte(d){
+  const z=d.zone||[];
+  if(!z.length){$('al').innerHTML='<p class="note">Bollettino non disponibile.</p>';return}
+  // trova il campo di livello massimo in ogni zona, qualunque sia il nome usato dal file
+  const lev=p=>{let best=0;for(const v of Object.values(p)){const s=String(v).toLowerCase();if(s.includes('ross'))best=Math.max(best,3);else if(s.includes('arancion'))best=Math.max(best,2);else if(s.includes('giall'))best=Math.max(best,1)}return best};
+  const nm=p=>p.Nome_zona||p.nome_zona||p.NOME_ZONA||p.zona||p.Zona||p.name||p.COD_ZONA||'';
+  const reg=p=>p.Regione||p.regione||p.REGIONE||'';
+  const L=['verde','gialla','arancione','rossa'];
+  const cnt=[0,0,0,0];z.forEach(p=>cnt[lev(p)]++);
+  const act=z.filter(p=>lev(p)>0).sort((a,b)=>lev(b)-lev(a));
+  $('al').innerHTML=`<div class="grid">${[3,2,1,0].map(i=>`<div class="c"><div class="t">${LIV[L[i]][0]}</div><div class="n" style="color:${LIV[L[i]][1]}">${cnt[i]}</div><div class="small">zone su ${z.length}</div></div>`).join('')}</div>
+  ${act.length?`<table class="stack"><thead><tr><th>Livello</th><th>Zona</th><th>Regione</th></tr></thead><tbody>${act.slice(0,40).map(p=>{const l=LIV[L[lev(p)]];return`<tr><td><span class="pill" style="background:${l[1]}">${l[0]}</span></td><td>${esc(nm(p))}</td><td>${esc(reg(p))}</td></tr>`}).join('')}</tbody></table>`:'<p class="note">Nessuna allerta in corso oggi.</p>'}
+  <p class="small">Bollettino: ${esc(d.file||'')}. Dettagli su <a href="https://mappe.protezionecivile.gov.it/it/mappe-rischi/bollettino-di-criticita/">mappe.protezionecivile.gov.it</a>.</p>`;
+}
+
+const FONTI=[['istat','ISTAT','Nascite, decessi, migrazioni','3–4 mesi'],['energia','Energy-Charts / ENTSO-E','Produzione elettrica, prezzo','circa 1 ora'],['terremoti','INGV','Terremoti','pochi minuti'],['meteo','Open-Meteo','Meteo e qualità dell\'aria','15 minuti'],['allerte','Protezione Civile','Allerte meteo','1 giorno']];
+function stato(d){
+  const f=d.fonti||{};
+  $('st').innerHTML=FONTI.map(([k,n,w,r])=>{const s=f[k]||{};return`<tr><td>${esc(n)}</td><td>${esc(w)}</td><td>${esc(r)}</td><td class="${s.ok?'ok':'ko'}">${s.quando?esc(ago(s.quando)):'mai'}${s.ok===false?' (ultimo tentativo fallito)':''}</td></tr>`}).join('');
+  $('upd').textContent='Dati aggiornati '+ago(d.aggiornato);
+}
+
+async function load(){
+  const jobs=[['stato',stato],['istat',istat],['energia',energia],['meteo',meteo],['allerte',allerte]];
+  await Promise.all(jobs.map(async([n,fn])=>{try{fn(await J(n))}catch(e){console.warn(n,e)}}));
+  const live=await ingvLive();
+  if(live)terremoti(live);else{try{terremoti(await J('terremoti'))}catch(e){$('eq').innerHTML='<p class="note">Dati non disponibili.</p>'}}
+}
+load();setInterval(load,5*60e3);
+}
+</script>
+</body>
+</html>

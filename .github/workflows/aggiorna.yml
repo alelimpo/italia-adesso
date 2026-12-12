@@ -1,0 +1,52 @@
+name: Aggiorna dati
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      solo:
+        description: "Fonti da aggiornare (vuoto = tutte), es. 'istat meteo'"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths-ignore: ["data/**"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: aggiorna
+  cancel-in-progress: false
+
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scarica i dati
+        env:
+          ISTAT_FLOW: ${{ vars.ISTAT_FLOW }}
+          ISTAT_KEY: ${{ vars.ISTAT_KEY }}
+        run: python scripts/fetch.py ${{ github.event.inputs.solo }}
+      - name: Salva i dati nel repository
+        run: |
+          git config user.name "italia-adesso-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -q -m "Dati aggiornati $(date -u +%Y-%m-%dT%H:%MZ)" && git push -q)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
