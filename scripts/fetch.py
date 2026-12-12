@@ -206,7 +206,7 @@ def istat():
             naz.setdefault(mese, {"mese": mese})[k] = v
             if r.get("OBS_STATUS") == "p":
                 naz[mese]["provvisorio"] = True
-        elif len(area) == 4 and area[:3] in ("ITC", "ITH", "ITI", "ITF", "ITG") and k in ("nati", "morti"):
+        elif len(area) == 4 and area[:3] in ("ITC", "ITD", "ITE", "ITF", "ITG", "ITH", "ITI") and k in ("nati", "morti"):
             reg.setdefault(mese, {}).setdefault(area, {})[k] = v
     mesi = [naz[m] for m in sorted(naz) if "nati" in naz[m]]
     if not mesi:

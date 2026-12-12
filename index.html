@@ -122,7 +122,7 @@ async function J(n){const r=await fetch('data/'+n+'.json?'+Date.now());if(!r.ok)
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const meseNome=k=>{const[y,m]=k.split('-');return MESI[+m-1]+' '+y};
 
-const REG={ITC1:'Piemonte',ITC2:"Valle d'Aosta",ITC3:'Liguria',ITC4:'Lombardia',ITH1:'Bolzano',ITH2:'Trento',ITH3:'Veneto',ITH4:'Friuli-Venezia Giulia',ITH5:'Emilia-Romagna',ITI1:'Toscana',ITI2:'Umbria',ITI3:'Marche',ITI4:'Lazio',ITF1:'Abruzzo',ITF2:'Molise',ITF3:'Campania',ITF4:'Puglia',ITF5:'Basilicata',ITF6:'Calabria',ITG1:'Sicilia',ITG2:'Sardegna'};
+const REG={ITD1:'Bolzano',ITD2:'Trento',ITD3:'Veneto',ITD4:'Friuli-Venezia Giulia',ITD5:'Emilia-Romagna',ITE1:'Toscana',ITE2:'Umbria',ITE3:'Marche',ITE4:'Lazio',ITC1:'Piemonte',ITC2:"Valle d'Aosta",ITC3:'Liguria',ITC4:'Lombardia',ITH1:'Bolzano',ITH2:'Trento',ITH3:'Veneto',ITH4:'Friuli-Venezia Giulia',ITH5:'Emilia-Romagna',ITI1:'Toscana',ITI2:'Umbria',ITI3:'Marche',ITI4:'Lazio',ITF1:'Abruzzo',ITF2:'Molise',ITF3:'Campania',ITF4:'Puglia',ITF5:'Basilicata',ITF6:'Calabria',ITG1:'Sicilia',ITG2:'Sardegna'};
 function regioni(d){
   const r=d.regioni;if(!r||!r.dati)return'';
   const rows=Object.entries(r.dati).filter(([k,v])=>REG[k]&&v.nati!=null).map(([k,v])=>[REG[k],v.nati,v.morti]).sort((a,b)=>b[1]-a[1]);
