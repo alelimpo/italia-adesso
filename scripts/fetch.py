@@ -145,7 +145,7 @@ def allerte():
     paths.sort(key=key)
     print("allerte: file totali", len(paths), "ultimi", paths[-8:])
     today = NOW.astimezone().strftime("%Y%m%d")
-    cand = [p for p in paths if "today" in p.lower()] or paths
+    cand = [p for p in paths if p.startswith("files/geojson/") and p.endswith("_today.json")] or paths
     f = cand[-1]
     status, body = get("https://raw.githubusercontent.com/pcm-dpc/DPC-Bollettini-Criticita-Idrogeologica-Idraulica/master/" + urllib.parse.quote(f))
     gj = json.loads(body)
@@ -169,7 +169,7 @@ def istat():
         if age < timedelta(hours=12) and old.get("mesi"):
             print("istat: dati recenti, salto")
             return
-    flow = os.environ.get("ISTAT_FLOW", "")
+    flow = os.environ.get("ISTAT_FLOW") or "22_315_DF_DCIS_POPORESBIL1_2"
     if not flow:
         # Modalità scoperta: elenca i dataflow e mostra quelli sul bilancio mensile
         status, body = get(ISTAT + "/dataflow/IT1", accept="application/vnd.sdmx.structure+json;version=1.0")
@@ -188,9 +188,16 @@ def istat():
     status, body = get(url, timeout=180)
     rows = list(csv.DictReader(io.StringIO(body.decode("utf-8-sig"))))
     print("istat: righe", len(rows), "colonne", list(rows[0].keys()) if rows else None)
-    for r in rows[:8]:
-        print("  ", r)
-    save("istat_raw", {"flow": flow, "key": key, "righe": rows[:5000]})
+    for col in rows[0].keys() if rows else []:
+        vals = sorted({r[col] for r in rows})
+        if len(vals) < 60:
+            print("  colonna", col, "=", vals)
+        else:
+            print("  colonna", col, ":", len(vals), "valori, es.", vals[:8])
+    it = [r for r in rows if r.get("REF_AREA") in ("IT", "IT0", "ITALIA")]
+    for r in it[:10]:
+        print("  IT", r)
+    save("istat_raw", {"flow": flow, "key": key, "righe": it[:5000]})
 
 
 def main():
